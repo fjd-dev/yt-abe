@@ -1,0 +1,4 @@
+.gemini/.env
+.env
+.secrets/
+data/

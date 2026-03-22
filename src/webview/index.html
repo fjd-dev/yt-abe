@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABE COMMUNITY CHECKER</title>
+    <style>
+        :root {
+            --bg: #050505;
+            --card-bg: #0a0a0a;
+            --text: #00ff41;
+            --muted: #008f11;
+            --border: #003b00;
+            --primary: #00ff41;
+            --shadow: 0 0 10px rgba(0, 255, 65, 0.2);
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+        body {
+            font-family: var(--font-mono);
+            line-height: 1.4;
+            color: var(--text);
+            background: var(--bg);
+            margin: 0;
+            padding: 20px;
+            background-image: linear-gradient(rgba(0, 255, 65, 0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 255, 65, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        header {
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--primary);
+            padding-bottom: 10px;
+            text-shadow: 0 0 5px var(--primary);
+        }
+        h1 { margin: 0; color: var(--primary); text-transform: uppercase; letter-spacing: 2px; }
+        .file-selector {
+            margin-bottom: 20px;
+            background: var(--card-bg);
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            box-shadow: var(--shadow);
+        }
+        select {
+            padding: 8px;
+            font-size: 14px;
+            width: 100%;
+            max-width: 400px;
+            background: #000;
+            color: var(--text);
+            border: 1px solid var(--primary);
+            font-family: var(--font-mono);
+        }
+        .post {
+            background: var(--card-bg);
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+        .post::before {
+            content: "> ";
+            position: absolute;
+            left: 5px;
+            top: 20px;
+            color: var(--primary);
+        }
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 0;
+            margin-right: 15px;
+            border: 1px solid var(--primary);
+        }
+        .author-name { font-weight: bold; color: var(--primary); text-decoration: none; }
+        .author-name:hover { text-decoration: underline; text-shadow: 0 0 10px var(--primary); }
+        .post-date { color: var(--muted); font-size: 0.8em; margin-left: 10px; }
+        .content { white-space: pre-wrap; margin-bottom: 15px; color: #aaffaa; }
+        .attachment {
+            background: #001100;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 0;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+        .attachment-image {
+            max-width: 100%;
+            max-height: 500px;
+            display: block;
+            border: 1px solid var(--primary);
+            margin: 10px 0;
+            filter: brightness(0.9) contrast(1.1);
+        }
+        .comments-section {
+            border-top: 1px solid var(--border);
+            padding-top: 15px;
+            font-size: 0.9em;
+        }
+        .comment {
+            margin-bottom: 15px;
+            padding-left: 45px;
+            position: relative;
+            border-left: 1px solid var(--border);
+        }
+        .comment .avatar {
+            width: 30px;
+            height: 30px;
+            position: absolute;
+            left: 5px;
+            top: 0;
+        }
+        .comment-author { font-weight: bold; color: var(--primary); }
+        .comment-text { color: #88cc88; }
+        .replies {
+            margin-left: 20px;
+            border-left: 1px dashed var(--muted);
+            padding-left: 15px;
+            margin-top: 10px;
+        }
+        .meta { font-size: 0.8em; color: var(--muted); margin-top: 4px; }
+        .badge {
+            border: 1px solid var(--muted);
+            padding: 1px 4px;
+            font-size: 0.7em;
+            text-transform: uppercase;
+            margin-left: 5px;
+            color: var(--muted);
+        }
+        .badge.owner { border-color: var(--primary); color: var(--primary); box-shadow: 0 0 3px var(--primary); }
+        .error { color: #ff0000; font-weight: bold; border: 1px solid #ff0000; padding: 5px; }
+        
+        #graph-container, #timeline-container {
+            display: none;
+            width: 100%;
+            height: 600px;
+            background: #000;
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            padding: 8px 15px;
+            background: #000;
+            color: var(--text);
+            border: 1px solid var(--primary);
+            cursor: pointer;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+        }
+        .btn:hover {
+            background: var(--primary);
+            color: #000;
+        }
+        .btn.active {
+            background: var(--primary);
+            color: #000;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: var(--border); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        #matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrix-bg"></canvas>
+    <div class="container">
+        <header>
+            <h1>ABE COMMUNITY CHECKER</h1>
+        </header>
+
+        <div class="view-toggle">
+            <button class="btn active" id="btn-posts">Posts View</button>
+        </div>
+
+        <div id="posts-view">
+            <div class="file-selector">
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <div>
+                        <label for="search-input">Search posts:</label><br>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="search-input" placeholder="Enter search term..." style="flex-grow: 1; padding: 8px; background: #000; color: var(--text); border: 1px solid var(--primary); font-family: var(--font-mono);">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="mention-select">Filter by @mention:</label><br>
+                        <select id="mention-select">
+                            <option value="">-- All mentions --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button class="btn" id="btn-search" style="width: 100%;">Apply Filters</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="pagination-top" class="pagination-controls" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <button class="btn" id="btn-prev">Previous</button>
+                    <button class="btn" id="btn-next">Next</button>
+                </div>
+                <div id="pagination-info" style="color: var(--muted); font-size: 0.9em;">
+                    Showing 0 of 0 posts
+                </div>
+            </div>
+
+            <div id="content-area">
+                <p>Loading the combined dataset...</p>
+            </div>
+
+            <div id="pagination-bottom" class="pagination-controls" style="margin-top: 20px; margin-bottom: 40px; display: flex; justify-content: center; gap: 10px;">
+                <button class="btn" id="btn-prev-bottom">Previous</button>
+                <button class="btn" id="btn-next-bottom">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const mentionSelect = document.getElementById('mention-select');
+        const searchInput = document.getElementById('search-input');
+        const btnSearch = document.getElementById('btn-search');
+        const contentArea = document.getElementById('content-area');
+        const btnPosts = document.getElementById('btn-posts');
+        const postsView = document.getElementById('posts-view');
+        
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const btnPrevBottom = document.getElementById('btn-prev-bottom');
+        const btnNextBottom = document.getElementById('btn-next-bottom');
+        const paginationInfo = document.getElementById('pagination-info');
+
+        let currentPage = 0;
+        const pageSize = 20;
+        let totalPosts = 0;
+
+        btnPosts.addEventListener('click', () => {
+            setActiveView(btnPosts, postsView);
+        });
+
+        btnSearch.addEventListener('click', () => {
+            currentPage = 0;
+            loadPostsFromDB('all', searchInput.value, mentionSelect.value);
+        });
+
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                currentPage = 0;
+                loadPostsFromDB('all', searchInput.value, mentionSelect.value);
+            }
+        });
+
+        btnPrev.addEventListener('click', () => { if (currentPage > 0) { currentPage--; loadPostsFromDB('all', searchInput.value, mentionSelect.value); } });
+        btnPrevBottom.addEventListener('click', () => { if (currentPage > 0) { currentPage--; loadPostsFromDB('all', searchInput.value, mentionSelect.value); } });
+        btnNext.addEventListener('click', () => { if ((currentPage + 1) * pageSize < totalPosts) { currentPage++; loadPostsFromDB('all', searchInput.value, mentionSelect.value); } });
+        btnNextBottom.addEventListener('click', () => { if ((currentPage + 1) * pageSize < totalPosts) { currentPage++; loadPostsFromDB('all', searchInput.value, mentionSelect.value); } });
+
+        mentionSelect.addEventListener('change', (e) => {
+            currentPage = 0;
+            loadPostsFromDB('all', searchInput.value, e.target.value);
+        });
+
+        function setActiveView(activeBtn, activeEl) {
+            [btnPosts].forEach(b => b.classList.remove('active'));
+            [postsView].forEach(e => e.style.display = 'none');
+            activeBtn.classList.add('active');
+            activeEl.style.display = 'block';
+        }
+
+        async function loadMentions() {
+            try {
+                const response = await fetch('/api/mentions');
+                const mentions = await response.json();
+                mentionSelect.innerHTML = '<option value="">-- All mentions --</option>';
+                mentions.forEach(m => {
+                    const option = document.createElement('option');
+                    option.value = m.handle;
+                    option.textContent = `@${m.handle} (${m.count})`;
+                    mentionSelect.appendChild(option);
+                });
+            } catch (err) {
+                mentionSelect.innerHTML = '<option value="">Error loading mentions</option>';
+            }
+        }
+
+        async function loadPostsFromDB(channelId = 'all', search = '', mention = '') {
+            contentArea.innerHTML = '<p>Loading posts...</p>';
+            window.scrollTo(0, 0);
+            try {
+                const offset = currentPage * pageSize;
+                let url = `/api/posts?channelId=${encodeURIComponent(channelId)}&limit=${pageSize}&offset=${offset}`;
+                if (search) {
+                    url += `&search=${encodeURIComponent(search)}`;
+                }
+                if (mention) {
+                    url += `&mention=${encodeURIComponent(mention)}`;
+                }
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                totalPosts = data.totalCount;
+                const posts = data.posts;
+
+                updatePaginationUI();
+
+                if (posts.length === 0) {
+                    contentArea.innerHTML = '<p>No posts found matching the criteria.</p>';
+                    return;
+                }
+                renderData({ posts }, search, mention);
+            } catch (err) {
+                contentArea.innerHTML = `<p class="error">Error loading data: ${err.message}</p>`;
+            }
+        }
+
+        function updatePaginationUI() {
+            const start = currentPage * pageSize + 1;
+            const end = Math.min((currentPage + 1) * pageSize, totalPosts);
+            paginationInfo.textContent = totalPosts > 0 ? `Showing ${start}-${end} of ${totalPosts} posts` : 'Showing 0 posts';
+            
+            const hasPrev = currentPage > 0;
+            const hasNext = (currentPage + 1) * pageSize < totalPosts;
+            
+            btnPrev.disabled = btnPrevBottom.disabled = !hasPrev;
+            btnNext.disabled = btnNextBottom.disabled = !hasNext;
+            
+            [btnPrev, btnPrevBottom, btnNext, btnNextBottom].forEach(btn => {
+                btn.style.opacity = btn.disabled ? '0.5' : '1';
+                btn.style.cursor = btn.disabled ? 'not-allowed' : 'pointer';
+            });
+        }
+
+        function renderData(data, selectedSearch = '', selectedMention = '') {
+            let html = '';
+            data.posts.forEach(post => {
+                const authorUrl = post.author?.url || '#';
+                
+                let content = post.contentText || '';
+                
+                // Highlight search term
+                if (selectedSearch) {
+                    const regex = new RegExp(`(${selectedSearch.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')})`, 'gi');
+                    content = content.replace(regex, (match) => `<mark style="background: #00ff41; color: #000; padding: 0 2px;">${match}</mark>`);
+                }
+
+                // Highlight mention
+                if (selectedMention) {
+                    const regex = new RegExp(`(@${selectedMention.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')})`, 'gi');
+                    content = content.replace(regex, (match) => `<mark style="background: #008f11; color: #fff; padding: 0 2px;">${match}</mark>`);
+                }
+
+                html += `
+                    <div class="post">
+                        <div class="post-header">
+                            <a href="${authorUrl}" target="_blank">
+                                <img class="avatar" src="${post.author?.avatarUrl || ''}" alt="">
+                            </a>
+                            <div>
+                                <a href="${authorUrl}" target="_blank" class="author-name">${post.author?.name || 'Unknown'}</a>
+                                <span class="post-date">${post.publishedText || ''}</span>
+                            </div>
+                        </div>
+                        <div class="content">${content}</div>
+                        ${renderAttachment(post.attachment)}
+                        ${renderAttachment(post.originalPost, 'Shared Post')}
+                        
+                        <div class="comments-section">
+                            <h4>Comments (${post.comments.items.length})</h4>
+                            ${post.comments.items.map(renderComment).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            contentArea.innerHTML = html;
+        }
+
+        function findFirstImage(node) {
+            if (!node || typeof node !== 'object') return null;
+            if (Array.isArray(node)) {
+                for (const item of node) {
+                    const img = findFirstImage(item);
+                    if (img) return img;
+                }
+                return null;
+            }
+            if (node.thumbnailUrls && node.thumbnailUrls.length > 0) return node.thumbnailUrls[0];
+            if (node.thumbnails && Array.isArray(node.thumbnails) && node.thumbnails.length > 0) {
+                return node.thumbnails[0].url || node.thumbnails[0];
+            }
+            
+            // If the node itself has a URL and looks like an image URL, use it
+            const url = node.url || node.xlink_href || "";
+            if (typeof url === 'string' && (
+                url.includes('ytimg.com') || 
+                url.includes('googleusercontent.com') || 
+                url.includes('yt3.ggpht.com') ||
+                /\.(jpg|jpeg|png|webp|gif)/i.test(url)
+            )) {
+                return url;
+            }
+            
+            // Search in common nested fields (including 'images' for PostMultiImage)
+            const candidates = ['image', 'images', 'video', 'playlist', 'contents', 'items', 'thumbnails'];
+            for (const key of candidates) {
+                if (node[key]) {
+                    const img = findFirstImage(node[key]);
+                    if (img) return img;
+                }
+            }
+            return null;
+        }
+
+        function renderAttachment(attachment, label = 'Attachment') {
+            if (!attachment) return '';
+            const imageUrl = findFirstImage(attachment);
+            const title = attachment.title || attachment.contentText || '';
+            const type = attachment.type || '';
+            return `
+                <div class="attachment">
+                    <strong>${label}${type ? ` (${type})` : ''}</strong>
+                    ${title ? `<div class="attachment-title">${title}</div>` : ''}
+                    ${imageUrl ? `<img src="${imageUrl}" class="attachment-image" alt="">` : ''}
+                </div>
+            `;
+        }
+
+        function renderComment(comment) {
+            const authorUrl = comment.author?.url || '#';
+            return `
+                <div class="comment">
+                    <a href="${authorUrl}" target="_blank">
+                        <img class="avatar" src="${comment.author?.avatarUrl || ''}" alt="">
+                    </a>
+                    <div>
+                        <a href="${authorUrl}" target="_blank" class="author-name" style="font-size: 0.9em;">${comment.author?.name || 'Unknown'}</a>
+                        ${comment.isChannelOwner ? '<span class="badge owner">Owner</span>' : ''}
+                        ${comment.isMember ? '<span class="badge">Member</span>' : ''}
+                        <div class="comment-text">${comment.contentText || ''}</div>
+                        <div class="meta">
+                            ${comment.publishedText || ''} • ${comment.likeCountText || '0'} likes
+                        </div>
+                        ${comment.replies && comment.replies.length > 0 ? `
+                            <div class="replies">
+                                ${comment.replies.map(renderComment).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        mentionSelect.addEventListener('change', (e) => loadPostsFromDB('all', searchInput.value, e.target.value));
+
+        async function init() {
+            await loadMentions();
+            loadPostsFromDB('all');
+        }
+        
+        init();
+
+        // Matrix Background Animation
+        const canvas = document.getElementById('matrix-bg');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789$+-*/%=<>!&|^~@#'.split('');
+        const fontSize = 16;
+        let columns = Math.floor(width / fontSize);
+        let drops = Array(columns).fill(1);
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, width, height);
+            ctx.fillStyle = '#00ff41';
+            ctx.font = fontSize + 'px monospace';
+            for (let i = 0; i < drops.length; i++) {
+                const text = letters[Math.floor(Math.random() * letters.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            columns = Math.floor(width / fontSize);
+            drops = Array(columns).fill(1);
+        });
+        setInterval(drawMatrix, 40);
+    </script>
+</body>
+</html>
